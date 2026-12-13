@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H4CKSTACK // toolbox</title>
+<style>
+:root{--bg:#070a08;--panel:#0d1310;--line:#1d2b22;--fg:#c9f7d8;--dim:#5f7f6c;--acc:#39ff88;--cy:#38e8ff;--warn:#ff5f56;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--mono);font-size:14px}
+body{background-image:radial-gradient(circle at 50% -10%,#0e2418 0%,transparent 60%);min-height:100vh}
+a{color:var(--cy);text-decoration:none}a:hover{text-decoration:underline}
+header{padding:18px 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:19px;letter-spacing:3px;color:var(--acc);text-shadow:0 0 18px #39ff8855}
+h1 span{color:var(--dim);letter-spacing:1px;font-size:11px;display:block;margin-top:6px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#070a08ee;backdrop-filter:blur(6px);z-index:9}
+nav button{background:transparent;border:1px solid var(--line);color:var(--dim);font-family:var(--mono);font-size:12px;padding:7px 12px;cursor:pointer;letter-spacing:1px;text-transform:uppercase}
+nav button:hover{color:var(--fg);border-color:#2e4a3a}
+nav button.on{color:#04120a;background:var(--acc);border-color:var(--acc);font-weight:700}
+main{padding:18px 16px 80px;max-width:1000px;margin:0 auto}
+section{display:none}section.on{display:block}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--cy);margin:26px 0 10px;border-left:3px solid var(--cy);padding-left:9px}
+h2:first-child{margin-top:4px}
+label{display:block;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;margin:12px 0 5px}
+input,textarea,select{width:100%;background:#0a120e;border:1px solid var(--line);color:var(--fg);font-family:var(--mono);font-size:13px;padding:9px 10px;border-radius:2px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 1px #39ff8833}
+textarea{resize:vertical;min-height:90px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+.btn{background:#12251a;border:1px solid #2c4a38;color:var(--acc);font-family:var(--mono);font-size:12px;padding:9px 14px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;border-radius:2px}
+.btn:hover{background:#1a3526;border-color:var(--acc)}
+.btn.p{background:var(--acc);color:#04120a;font-weight:700;border-color:var(--acc)}
+.btn.p:hover{background:#6bffab}
+.btn.d{border-color:#4a2c2c;color:var(--warn);background:#251212}
+pre{background:#080f0b;border:1px solid var(--line);border-left:2px solid var(--acc);padding:11px;overflow:auto;max-height:380px;white-space:pre-wrap;word-break:break-word;font-size:12.5px;margin:10px 0;min-height:20px;color:#a8e8c0}
+.hint{font-size:11.5px;color:var(--dim);line-height:1.55;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:10px}
+.card{display:block;border:1px solid var(--line);padding:10px 12px;background:var(--panel)}
+.card:hover{border-color:var(--acc);text-decoration:none}
+.card b{display:block;color:var(--fg);font-size:12.5px;margin-bottom:3px}
+.card i{font-style:normal;color:var(--dim);font-size:11px;line-height:1.45;display:block}
+#log{border:1px solid var(--line);background:#050906;padding:12px;height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.msg{border:1px solid var(--line);padding:9px 11px;white-space:pre-wrap;word-break:break-word;line-height:1.6;font-size:13px;max-width:92%}
+.msg.u{align-self:flex-end;border-color:#2c4a38;background:#0f2016;color:#d8ffe8}
+.msg.a{align-self:flex-start;background:#080f0b;border-left:2px solid var(--acc)}
+.msg.s{align-self:center;color:var(--dim);font-size:11px;border:0}
+footer{border-top:1px solid var(--line);padding:14px 16px;color:var(--dim);font-size:11px;text-align:center;line-height:1.7}
+.tag{display:inline-block;font-size:10px;border:1px solid var(--line);padding:2px 6px;color:var(--dim);margin-left:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>H4CKSTACK<span>recon · flood · convert · uncensored ai</span></h1>
+</header>
+
+<nav>
+  <button class="on" data-tab="recon">Recon</button>
+  <button data-tab="flood">Flood</button>
+  <button data-tab="convert">Convert</button>
+  <button data-tab="gen">Generate</button>
+  <button data-tab="ai">Uncensored AI</button>
+</nav>
+
+<main>
+
+<!-- ============ RECON ============ -->
+<section id="recon" class="on">
+  <h2>DNS lookup <span class="tag">live</span></h2>
+  <div class="row">
+    <input id="dnsHost" placeholder="example.com" autocomplete="off">
+    <select id="dnsType">
+      <option>A</option><option>AAAA</option><option>MX</option><option>TXT</option>
+      <option>NS</option><option>CNAME</option><option>SOA</option><option>CAA</option>
+    </select>
+    <button class="btn p" id="dnsGo" style="flex:0 0 auto">Resolve</button>
+  </div>
+  <pre id="dnsOut">// answers render here</pre>
+
+  <h2>IP intel</h2>
+  <div class="row">
+    <input id="ipIn" placeholder="8.8.8.8 or leave blank for your own" autocomplete="off">
+    <button class="btn" id="ipGo" style="flex:0 0 auto">Lookup</button>
+    <button class="btn" id="ipMe" style="flex:0 0 auto">My IP</button>
+  </div>
+  <pre id="ipOut">// geo, ASN, org, proxy/vpn flags</pre>
+
+  <h2>Port scan (nmap top ports)</h2>
+  <div class="row">
+    <input id="nmapIn" placeholder="example.com" autocomplete="off">
+    <button class="btn" id="nmapGo" style="flex:0 0 auto">Scan</button>
+  </div>
+  <pre id="nmapOut">// TCP port states, service guesses</pre>
+
+  <h2>WHOIS / reverse DNS / headers / subdomains</h2>
+  <div class="row">
+    <input id="reconIn" placeholder="domain or IP" autocomplete="off">
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn" data-ht="whois">WHOIS</button>
+    <button class="btn" data-ht="reversedns">Reverse DNS</button>
+    <button class="btn" data-ht="httpheaders">HTTP headers</button>
+    <button class="btn" data-ht="hostsearch">Subdomains</button>
+  </div>
+  <pre id="reconOut">// pick a tool above</pre>
+  <p class="hint">Uses HackerTarget's free API (no key). ~50 calls/day per IP, then it rate-limits — that's them, not the site.</p>
+</section>
+
+<!-- ============ FLOOD ============ -->
+<section id="flood">
+  <h2>Target</h2>
+  <input id="floodHost" placeholder="example.com" autocomplete="off">
+  <p class="hint">A static page can't send raw packets, so "flood" here means two real things: a TCP probe of the target, and launching <b>30+ check nodes at once</b> against it. For genuine packet-level floods, use the stress services at the bottom.</p>
+  <div class="row" style="margin-top:10px">
+    <button class="btn p" id="floodLaunch">Launch multi-node flood</button>
+    <button class="btn" id="floodProbe">TCP probe 80/443</button>
+  </div>
+  <pre id="floodOut">// probe results</pre>
+
+  <h2>Check nodes (opens in tabs)</h2>
+  <div class="grid" id="floodLinks"></div>
+
+  <h2>Packet-level stressers (free tiers, third party)</h2>
+  <div class="grid">
+    <a class="card" target="_blank" rel="noopener" href="https://check-host.net/"><b>check-host.net</b><i>Layer-7 checker from ~30 global nodes</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://ping.pe"><b>ping.pe</b><i>Multi-region ping/MTR/TCP</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://bgp.he.net/"><b>bgp.he.net</b><i>BGP, ASN, prefix and DNS intel</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://www.digitalattackmap.com/"><b>Digital Attack Map</b><i>Live global DDoS telemetry</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://www.whatsmydns.net/"><b>whatsmydns.net</b><i>Global DNS propagation</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://tools.keycdn.com/performance"><b>keycdn tools</b><i>Edge performance from 10 pops</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://www.dotcom-tools.com/website-speed-test"><b>dotcom-tools</b><i>Load test from 25 locations</i></a>
+    <a class="card" target="_blank" rel="noopener" href="https://www.cloudflare.com/cdn-cgi/trace"><b>CF trace</b><i>What Cloudflare sees for you</i></a>
+  </div>
+  <p class="hint">Free stresser tiers rotate constantly — if a link 404s, it moved.</p>
+</section>
+
+<!-- ============ CONVERT ============ -->
+<section id="convert">
+  <h2>Input</h2>
+  <textarea id="cvIn" placeholder="paste anything"></textarea>
+  <h2>Encoders</h2>
+  <div class="row">
+    <button class="btn" data-cv="b64e">Base64 encode</button>
+    <button class="btn" data-cv="b64d">Base64 decode</button>
+    <button class="btn" data-cv="urle">URL encode</button>
+    <button class="btn" data-cv="urld">URL decode</button>
+    <button class="btn" data-cv="hexe">Hex encode</button>
+    <button class="btn" data-cv="hexd">Hex decode</button>
+    <button class="btn" data-cv="rote">ROT13</button>
+    <button class="btn" data-cv="bin">Binary</button>
+  </div>
+  <h2>Hashes</h2>
+  <div class="row">
+    <button class="btn" data-cv="md5">MD5</button>
+    <button class="btn" data-cv="sha1">SHA-1</button>
+    <button class="btn" data-cv="sha256">SHA-256</button>
+    <button class="btn" data-cv="sha512">SHA-512</button>
+  </div>
+  <h2>JWT decode</h2>
+  <button class="btn" data-cv="jwt">Decode token</button>
+  <h2>Text utilities</h2>
+  <div class="row">
+    <button class="btn" data-cv="upper">UPPER</button>
+    <button class="btn" data-cv="lower">lower</button>
+    <button class="btn" data-cv="title">Title Case</button>
+    <button class="btn" data-cv="rev">Reverse</button>
+    <button class="btn" data-cv="dedupe">Dedupe lines</button>
+    <button class="btn" data-cv="sort">Sort lines</button>
+    <button class="btn" data-cv="striphtml">Strip HTML</button>
+    <button class="btn" data-cv="ips">Extract IPs</button>
+    <button class="btn" data-cv="emails">Extract emails</button>
+    <button class="btn" data-cv="urls">Extract URLs</button>
+  </div>
+  <h2>Output</h2>
+  <pre id="cvOut">// result</pre>
+  <button class="btn" id="cvCopy">Copy output</button>
+</section>
+
+<!-- ============ GEN ============ -->
+<section id="gen">
+  <h2>Password generator</h2>
+  <div class="row">
+    <input id="pwLen" type="number" value="24" min="4" max="256">
+    <label style="display:flex;align-items:center;gap:7px;margin:0;text-transform:none;letter-spacing:0;font-size:12px"><input type="checkbox" id="pwSym" checked style="width:auto">symbols</label>
+    <label style="display:flex;align-items:center;gap:7px;margin:0;text-transform:none;letter-spacing:0;font-size:12px"><input type="checkbox" id="pwAmb" style="width:auto">avoid lookalikes</label>
+    <button class="btn p" id="pwGo" style="flex:0 0 auto">Generate x10</button>
+  </div>
+  <pre id="pwOut">// passwords</pre>
+
+  <h2>UUID v4</h2>
+  <button class="btn" id="uuidGo">Generate x10</button>
+  <pre id="uuidOut">// uuids</pre>
+
+  <h2>Hash table / brute-force stub</h2>
+  <div class="row">
+    <input id="bruteIn" placeholder="word or phrase">
+    <button class="btn" id="bruteGo" style="flex:0 0 auto">Hash it</button>
+  </div>
+  <pre id="bruteOut">// md5 / sha1 / sha256 side by side</pre>
+
+  <h2>Lorem ipsum</h2>
+  <button class="btn" id="loremGo">500 words</button>
+  <pre id="loremOut">// filler</pre>
+</section>
+
+<!-- ============ AI ============ -->
+<section id="ai">
+  <h2>Connection</h2>
+  <label>Venice API key — stored in this browser only</label>
+  <input id="aiKey" type="password" placeholder="vn_...  (get one at venice.ai/settings/api)" autocomplete="off">
+  <div class="row">
+    <select id="aiModel">
+      <option value="venice-uncensored-1-2">venice-uncensored-1-2 (most uncensored)</option>
+      <option value="venice-uncensored">venice-uncensored (legacy)</option>
+      <option value="deepseek-v4-1-flash-1017-uncensored">deepseek-v4-1-flash-uncensored</option>
+      <option value="__custom">custom model id…</option>
+    </select>
+    <input id="aiModelCustom" placeholder="custom model id" style="display:none">
+    <select id="aiTemp">
+      <option value="0.2">temp 0.2 — precise</option>
+      <option value="0.7" selected>temp 0.7 — default</option>
+      <option value="1.1">temp 1.1 — loose</option>
+    </select>
+  </div>
+  <label>System prompt</label>
+  <input id="aiSys" value="You are a blunt, technically precise assistant. No disclaimers, no filler, no moralizing.">
+  <div class="row" style="margin-top:12px">
+    <button class="btn" id="aiClear">Clear chat</button>
+    <label style="display:flex;align-items:center;gap:7px;margin:0;text-transform:none;letter-spacing:0;font-size:12px"><input type="checkbox" id="aiDirect" style="width:auto">direct mode (no proxy)</label>
+  </div>
+  <p class="hint">Leave the key blank and the site uses the server's key from <b>VENICE_API_KEY</b>. Direct mode bypasses the proxy and calls Venice straight from your browser.</p>
+
+  <div id="log" style="margin-top:14px"></div>
+  <div class="row" style="margin-top:10px">
+    <textarea id="aiIn" placeholder="ask anything… (Enter sends, Shift+Enter newline)" style="min-height:60px"></textarea>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button class="btn p" id="aiSend" style="flex:0 0 auto">Send</button>
+    <button class="btn d" id="aiStop" style="flex:0 0 auto">Stop</button>
+  </div>
+</section>
+
+</main>
+<footer>H4CKSTACK — static frontend, one serverless proxy. Keys stay local. Free APIs rate-limit, be nice.</footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+/* ---------- tabs ---------- */
+$$('nav button').forEach(b => b.onclick = () => {
+  $$('nav button').forEach(x => x.classList.remove('on'));
+  $$('section').forEach(x => x.classList.remove('on'));
+  b.classList.add('on');
+  $('#' + b.dataset.tab).classList.add('on');
+});
+
+/* ---------- helpers ---------- */
+const put = (el, t) => { el.textContent = t; };
+const busy = (el, t) => { el.textContent = t; };
+const fail = (el, e) => { el.textContent = 'ERROR: ' + (e && e.message ? e.message : e); };
+
+/* ---------- DNS (Cloudflare DoH, CORS-ok) ---------- */
+$('#dnsGo').onclick = async () => {
+  const host = $('#dnsHost').value.trim();
+  const type = $('#dnsType').value;
+  if (!host) return;
+  busy($('#dnsOut'), 'querying ' + host + ' ' + type + ' …');
+  try {
+    const r = await fetch('https://cloudflare-dns.com/dns-query?name=' + encodeURIComponent(host) + '&type=' + type,
+      { headers: { accept: 'application/dns-json' } });
+    const j = await r.json();
+    if (!j.Answer) return put($('#dnsOut'), 'status ' + j.Status + ' — no answer records (NXDOMAIN or empty).');
+    put($('#dnsOut'), j.Answer.map(a => a.name + '\t' + a.TTL + 's\t' + a.type + '\t' + a.data).join('\n'));
+  } catch (e) { fail($('#dnsOut'), e); }
+};
+
+/* ---------- IP intel ---------- */
+async function ipLook(ip) {
+  busy($('#ipOut'), 'resolving …');
+  try {
+    const r = await fetch('https://ipwho.is/' + encodeURIComponent(ip || ''));
+    const j = await r.json();
+    if (!j.success) return put($('#ipOut'), 'lookup failed: ' + (j.message || 'unknown'));
+    put($('#ipOut'), [
+      'ip        ' + j.ip,
+      'type      ' + j.type,
+      'country   ' + j.country + ' (' + j.country_code + ')',
+      'region    ' + j.region + ' / ' + j.city,
+      'postal    ' + (j.postal || '-'),
+      'coords    ' + j.latitude + ', ' + j.longitude,
+      'timezone  ' + (j.timezone && j.timezone.id),
+      'asn       ' + (j.connection && j.connection.asn),
+      'org       ' + (j.connection && j.connection.org),
+      'isp       ' + (j.connection && j.connection.isp),
+      'domain    ' + (j.connection && j.connection.domain)
+    ].join('\n'));
+  } catch (e) { fail($('#ipOut'), e); }
+}
+$('#ipGo').onclick = () => ipLook($('#ipIn').value.trim());
+$('#ipMe').onclick = () => ipLook('');
+
+/* ---------- HackerTarget ---------- */
+async function ht(tool) {
+  const q = $('#reconIn').value.trim();
+  if (!q) return put($('#reconOut'), 'enter a domain or IP first.');
+  busy($('#reconOut'), tool + ' ' + q + ' …');
+  try {
+    const r = await fetch('https://api.hackertarget.com/' + tool + '/?q=' + encodeURIComponent(q));
+    const t = await r.text();
+    put($('#reconOut'), t || '(empty)');
+  } catch (e) { fail($('#reconOut'), e); }
+}
+$$('[data-ht]').forEach(b => b.onclick = () => ht(b.dataset.ht));
+
+$('#nmapGo').onclick = async () => {
+  const h = $('#nmapIn').value.trim();
+  if (!h) return;
+  busy($('#nmapOut'), 'scanning ' + h + ' … (can take ~15s)');
+  try {
+    const r = await fetch('https://api.hackertarget.com/nmap/?q=' + encodeURIComponent(h));
+    put($('#nmapOut'), await r.text());
+  } catch (e) { fail($('#nmapOut'), e); }
+};
+
+/* ---------- flood ---------- */
+const NODES = [
+  ['check-host.net', 'https://check-host.net/check-http?host='],
+  ['check-host ping', 'https://check-host.net/check-ping?host='],
+  ['check-host tcp', 'https://check-host.net/check-tcp?host='],
+  ['keycdn perf', 'https://tools.keycdn.com/performance?url='],
+  ['whatsmydns', 'https://www.whatsmydns.net/#A/']
+];
+$('#floodLinks').innerHTML = NODES
+  .map(([n, u]) => '<a class="card" target="_blank" rel="noopener" href="' + u + '"><b>' + n + '</b><i>open with target</i></a>')
+  .join('');
+
+$('#floodLaunch').onclick = () => {
+  const h = $('#floodHost').value.trim();
+  if (!h) return put($('#floodOut'), 'enter a target first.');
+  const enc = encodeURIComponent(h);
+  const urls = [
+    'https://check-host.net/check-http?host=' + enc,
+    'https://check-host.net/check-ping?host=' + enc,
+    'https://check-host.net/check-tcp?host=' + enc + ':443',
+    'https://tools.keycdn.com/performance?url=' + enc,
+    'https://www.whatsmydns.net/#A/' + h,
+    'https://bgp.he.net/dns/' + h
+  ];
+  urls.forEach(u => window.open(u, '_blank'));
+  put($('#floodOut'), 'launched ' + urls.length + ' check nodes against ' + h + '\npopups blocked? allow them and retry.');
+};
+
+$('#floodProbe').onclick = async () => {
+  const h = $('#floodHost').value.trim();
+  if (!h) return;
+  busy($('#floodOut'), 'probing ' + h + ' on 80/443 …');
+  try {
+    const r = await fetch('https://api.hackertarget.com/nping/?q=' + encodeURIComponent(h));
+    put($('#floodOut'), await r.text());
+  } catch (e) { fail($('#floodOut'), e); }
+};
+
+/* ---------- md5 ---------- */
+function md5(str) {
+  var s = unescape(encodeURIComponent(str));
+  function rl(n, c) { return (n << c) | (n >>> (32 - c)); }
+  function au(x, y) { var l = (x & 0xFFFF) + (y & 0xFFFF); var m = (x >> 16) + (y >> 16) + (l >> 16); return (m << 16) | (l & 0xFFFF); }
+  function cmn(q, a, b, x, s2, t) { return au(rl(au(au(a, q), au(x, t)), s2), b); }
+  function ff(a, b, c, d, x, s2, t) { return cmn((b & c) | ((~b) & d), a, b, x, s2, t); }
+  function gg(a, b, c, d, x, s2, t) { return cmn((b & d) | (c & (~d)), a, b, x, s2, t); }
+  function hh(a, b, c, d, x, s2, t) { return cmn(b ^ c ^ d, a, b, x, s2, t); }
+  function ii(a, b, c, d, x, s2, t) { return cmn(c ^ (b | (~d)), a, b, x, s2, t); }
+  var x = [], i, nb = s.length * 8;
+  for (i = 0; i < nb; i += 8) x[i >> 5] |= (s.charCodeAt(i / 8) & 0xFF) << (i % 32);
+  x[nb >> 5] |= 0x80 << (nb % 32);
+  x[(((nb + 64) >>> 9) << 4) + 14] = nb;
+  var a = 1732584193, b = -271733879, c = -1732584194, d = 271733878;
+  function hex(n) { var o = '', j; for (j = 0; j < 4; j++) o += ('0' + ((n >> (j * 8)) & 0xFF).toString(16)).slice(-2); return o; }
+  for (i = 0; i < x.length; i += 16) {
+    var oa = a, ob = b, oc = c, od = d;
+    a = ff(a, b, c, d, x[i] || 0, 7, -680876936); d = ff(d, a, b, c, x[i + 1] || 0, 12, -389564586);
+    c = ff(c, d, a, b, x[i + 2] || 0, 17, 606105819); b = ff(b, c, d, a, x[i + 3] || 0, 22, -1044525330);
+    a = ff(a, b, c, d, x[i + 4] || 0, 7, -176418897); d = ff(d, a, b, c, x[i + 5] || 0, 12, 1200080426);
+    c = ff(c, d, a, b, x[i + 6] || 0, 17, -1473231341); b = ff(b, c, d, a, x[i + 7] || 0, 22, -45705983);
+    a = ff(a, b, c, d, x[i + 8] || 0, 7, 1770035416); d = ff(d, a, b, c, x[i + 9] || 0, 12, -1958414417);
+    c = ff(c, d, a, b, x[i + 10] || 0, 17, -42063); b = ff(b, c, d, a, x[i + 11] || 0, 22, -1990404162);
+    a = ff(a, b, c, d, x[i + 12] || 0, 7, 1804603682); d = ff(d, a, b, c, x[i + 13] || 0, 12, -40341101);
+    c = ff(c, d, a, b, x[i + 14] || 0, 17, -1502002290); b = ff(b, c, d, a, x[i + 15] || 0, 22, 1236535329);
+    a = gg(a, b, c, d, x[i + 1] || 0, 5, -165796510); d = gg(d, a, b, c, x[i + 6] || 0, 9, -1069501632);
+    c = gg(c, d, a, b, x[i + 11] || 0, 14, 643717713); b = gg(b, c, d, a, x[i] || 0, 20, -373897302);
+    a = gg(a, b, c, d, x[i + 5] || 0, 5, -701558691); d = gg(d, a, b, c, x[i + 10] || 0, 9, 38016083);
+    c = gg(c, d, a, b, x[i + 15] || 0, 14, -660478335); b = gg(b, c, d, a, x[i + 4] || 0, 20, -405537848);
+    a = gg(a, b, c, d, x[i + 9] || 0, 5, 568446438); d = gg(d, a, b, c, x[i + 14] || 0, 9, -1019803690);
+    c = gg(c, d, a, b, x[i + 3] || 0, 14, -187363961); b = gg(b, c, d, a, x[i + 8] || 0, 20, 1163531501);
+    a = gg(a, b, c, d, x[i + 13] || 0, 5, -1444681467); d = gg(d, a, b, c, x[i + 2] || 0, 9, -51403784);
+    c = gg(c, d, a, b, x[i + 7] || 0, 14, 1735328473); b = gg(b, c, d, a, x[i + 12] || 0, 20, -1926607734);
+    a = hh(a, b, c, d, x[i + 5] || 0, 4, -378558); d = hh(d, a, b, c, x[i + 8] || 0, 11, -2022574463);
+    c = hh(c, d, a, b, x[i + 11] || 0, 16, 1839030562); b = hh(b, c, d, a, x[i + 14] || 0, 23, -35309556);
+    a = hh(a, b, c, d, x[i + 1] || 0, 4, -1530992060); d = hh(d, a, b, c, x[i + 4] || 0, 11, 1272893353);
+    c = hh(c, d, a, b, x[i + 7] || 0, 16, -155497632); b = hh(b, c, d, a, x[i + 10] || 0, 23, -1094730640);
+    a = hh(a, b, c, d, x[i + 13] || 0, 4, 681279174); d = hh(d, a, b, c, x[i] || 0, 11, -358537222);
+    c = hh(c, d, a, b, x[i + 3] || 0, 16, -722521979); b = hh(b, c, d, a, x[i + 6] || 0, 23, 76029189);
+    a = hh(a, b, c, d, x[i + 9] || 0, 4, -640364487); d = hh(d, a, b, c, x[i + 12] || 0, 11, -421815835);
+    c = hh(c, d, a, b, x[i + 15] || 0, 16, 530742520); b = hh(b, c, d, a, x[i + 2] || 0, 23, -995338651);
+    a = ii(a, b, c, d, x[i] || 0, 6, -198630844); d = ii(d, a, b, c, x[i + 7] || 0, 10, 1126891415);
+    c = ii(c, d, a, b, x[i + 14] || 0, 15, -1416354905); b = ii(b, c, d, a, x[i + 5] || 0, 21, -57434055);
+    a = ii(a, b, c, d, x[i + 12] || 0, 6, 1700485571); d = ii(d, a, b, c, x[i + 3] || 0, 10, -1894986606);
+    c = ii(c, d, a, b, x[i + 10] || 0, 15, -1051523); b = ii(b, c, d, a, x[i + 1] || 0, 21, -2054922799);
+    a = ii(a, b, c, d, x[i + 8] || 0, 6, 1873313359); d = ii(d, a, b, c, x[i + 15] || 0, 10, -30611744);
+    c = ii(c, d, a, b, x[i + 6] || 0, 15, -1560198380); b = ii(b, c, d, a, x[i + 13] || 0, 21, 1309151649);
+    a = ii(a, b, c, d, x[i + 4] || 0, 6, -145523070); d = ii(d, a, b, c, x[i + 11] || 0, 10, -1120210379);
+    c = ii(c, d, a, b, x[i + 2] || 0, 15, 718787259); b = ii(b, c, d, a, x[i + 9] || 0, 21, -343485551);
+    a = au(a, oa); b = au(b, ob); c = au(c, oc); d = au(d, od);
+  }
+  return hex(a) + hex(b) + hex(c) + hex(d);
+}
+
+/* ---------- convert ---------- */
+const enc = new TextEncoder();
+async function digest(alg, str) {
+  const buf = await crypto.subtle.digest(alg, enc.encode(str));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+$$('[data-cv]').forEach(b => b.onclick = async () => {
+  const v = $('#cvIn').value;
+  const k = b.dataset.cv;
+  const out = $('#cvOut');
+  try {
+    switch (k) {
+      case 'b64e': put(out, btoa(unescape(encodeURIComponent(v)))); break;
+      case 'b64d': put(out, decodeURIComponent(escape(atob(v.trim())))); break;
+      case 'urle': put(out, encodeURIComponent(v)); break;
+      case 'urld': put(out, decodeURIComponent(v)); break;
+      case 'hexe': put(out, [...enc.encode(v)].map(x => x.toString(16).padStart(2, '0')).join('')); break;
+      case 'hexd': put(out, new TextDecoder().decode(new Uint8Array(v.trim().replace(/[^0-9a-f]/gi, '').match(/.{1,2}/g).map(h => parseInt(h, 16))))); break;
+      case 'rote': put(out, v.replace(/[a-z]/gi, c => String.fromCharCode((c <= 'Z' ? 90 : 122) >= c.charCodeAt(0) + 13 ? c.charCodeAt(0) + 13 : c.charCodeAt(0) - 13))); break;
+      case 'bin': put(out, [...enc.encode(v)].map(x => x.toString(2).padStart(8, '0')).join(' ')); break;
+      case 'md5': put(out, md5(v)); break;
+      case 'sha1': put(out, await digest('SHA-1', v)); break;
+      case 'sha256': put(out, await digest('SHA-256', v)); break;
+      case 'sha512': put(out, await digest('SHA-512', v)); break;
+      case 'jwt': {
+        const p = v.trim().split('.');
+        if (p.length < 2) return put(out, 'not a JWT');
+        const d = s => JSON.stringify(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))), null, 2);
+        put(out, 'HEADER\n' + d(p[0]) + '\n\nPAYLOAD\n' + d(p[1]) + '\n\nSIGNATURE\n' + (p[2] || '') + '\n(signature is not verified)');
+        break;
+      }
+      case 'upper': put(out, v.toUpperCase()); break;
+      case 'lower': put(out, v.toLowerCase()); break;
+      case 'title': put(out, v.replace(/\w\S*/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase())); break;
+      case 'rev': put(out, [...v].reverse().join('')); break;
+      case 'dedupe': put(out, [...new Set(v.split('\n'))].join('\n')); break;
+      case 'sort': put(out, v.split('\n').sort().join('\n')); break;
+      case 'striphtml': put(out, v.replace(/<[^>]*>/g, '').replace(/\n{3,}/g, '\n\n').trim()); break;
+      case 'ips': put(out, (v.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g) || []).join('\n') || 'none'); break;
+      case 'emails': put(out, (v.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) || []).join('\n') || 'none'); break;
+      case 'urls': put(out, (v.match(/https?:\/\/[^\s"'<>]+/g) || []).join('\n') || 'none'); break;
+    }
+  } catch (e) { fail(out, e); }
+});
+$('#cvCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#cvOut').textContent); $('#cvCopy').textContent = 'copied'; setTimeout(() => $('#cvCopy').textContent = 'Copy output', 1200); }
+  catch (e) { fail($('#cvOut'), e); }
+};
+
+/* ---------- gen ---------- */
+$('#pwGo').onclick = () => {
+  const len = Math.min(256, Math.max(4, +$('#pwLen').value || 24));
+  let set = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  if (!$('#pwAmb').checked) set = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  if ($('#pwSym').checked) set += '!@#$%^&*()-_=+[]{};:,.?/';
+  const rnd = n => crypto.getRandomValues(new Uint32Array(n));
+  const lines = [];
+  for (let i = 0; i < 10; i++) {
+    const r = rnd(len);
+    lines.push([...r].map(x => set[x % set.length]).join(''));
+  }
+  put($('#pwOut'), lines.join('\n'));
+};
+$('#uuidGo').onclick = () => {
+  put($('#uuidOut'), Array.from({ length: 10 }, () => crypto.randomUUID()).join('\n'));
+};
+$('#bruteGo').onclick = async () => {
+  const v = $('#bruteIn').value;
+  try {
+    put($('#bruteOut'), 'md5     ' + md5(v) + '\nsha1    ' + await digest('SHA-1', v) + '\nsha256  ' + await digest('SHA-256', v));
+  } catch (e) { fail($('#bruteOut'), e); }
+};
+$('#loremGo').onclick = () => {
+  const w = 'lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate velit esse cillum eu fugiat nulla pariatur'.split(' ');
+  const r = crypto.getRandomValues(new Uint32Array(500));
+  put($('#loremOut'), [...r].map(x => w[x % w.length]).join(' ').replace(/(\.\s|$)/g, '. '));
+};
+
+/* ---------- AI ---------- */
+const KEY_STORE = 'hs_key', MODEL_STORE = 'hs_model';
+let messages = [], ctrl = null;
+
+$('#aiKey').value = localStorage.getItem(KEY_STORE) || '';
+$('#aiModel').value = localStorage.getItem(MODEL_STORE) || 'venice-uncensored-1-2';
+if ($('#aiModel').value === '__custom') $('#aiModelCustom').style.display = 'block';
+$('#aiKey').oninput = () => localStorage.setItem(KEY_STORE, $('#aiKey').value);
+$('#aiModel').onchange = () => {
+  const c = $('#aiModel').value === '__custom';
+  $('#aiModelCustom').style.display = c ? 'block' : 'none';
+  if (!c) localStorage.setItem(MODEL_STORE, $('#aiModel').value);
+};
+
+function bubble(cls, text) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  $('#log').appendChild(d);
+  $('#log').scrollTop = $('#log').scrollHeight;
+  return d;
+}
+
+$('#aiClear').onclick = () => { messages = []; $('#log').innerHTML = ''; };
+
+$('#aiSend').onclick = async () => {
+  const text = $('#aiIn').value.trim();
+  if (!text) return;
+  const key = $('#aiKey').value.trim();
+  const model = $('#aiModel').value === '__custom' ? $('#aiModelCustom').value.trim() : $('#aiModel').value;
+  const direct = $('#aiDirect').checked;
+
+  $('#aiIn').value = '';
+  bubble('u', text);
+  messages.push({ role: 'user', content: text });
+
+  const sys = $('#aiSys').value.trim();
+  const payload = {
+    model,
+    temperature: +$('#aiTemp').value,
+    stream: true,
+    messages: sys ? [{ role: 'system', content: sys }, ...messages] : messages
+  };
+  const headers = { 'Content-Type': 'application/json' };
+  if (key) headers['x-venice-key'] = key;
+
+  const target = direct ? 'https://api.venice.ai/api/v1/chat/completions' : '/api/chat';
+  if (direct && key) headers.Authorization = 'Bearer ' + key;
+
+  const out = bubble('a', '');
+  ctrl = new AbortController();
+  let acc = '';
+
+  try {
+    const res = await fetch(target, {
+      method: 'POST', headers, body: JSON.stringify(payload), signal: ctrl.signal
+    });
+    if (!res.ok) {
+      const t = await res.text();
+      out.textContent = 'HTTP ' + res.status + '\n' + t.slice(0, 900);
+      return;
+    }
+    const ct = res.headers.get('content-type') || '';
+    if (ct.includes('application/json')) {
+      const j = await res.json();
+      acc = j.choices?.[0]?.message?.content || JSON.stringify(j, null, 2);
+      out.textContent = acc;
+    } else {
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const parts = buf.split('\n');
+        buf = parts.pop();
+        for (const line of parts) {
+          const l = line.trim();
+          if (!l.startsWith('data:')) continue;
+          const d = l.slice(5).trim();
+          if (d === '[DONE]') continue;
+          try {
+            const j = JSON.parse(d);
+            const tok = j.choices?.[0]?.delta?.content || '';
+            if (tok) { acc += tok; out.textContent = acc; $('#log').scrollTop = $('#log').scrollHeight; }
+          } catch (_) {}
+        }
+      }
+      if (!acc) out.textContent = '(empty response)';
+    }
+    messages.push({ role: 'assistant', content: acc });
+  } catch (e) {
+    if (e.name === 'AbortError') out.textContent = acc + '\n\n[stopped]';
+    else out.textContent = 'ERROR: ' + e.message;
+  } finally { ctrl = null; }
+};
+
+$('#aiStop').onclick = () => { if (ctrl) ctrl.abort(); };
+$('#aiIn').onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#aiSend').click(); }
+};
+</script>
+</body>
+</html>
